@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ஆதி முத்து சுவாமிகள் திருக்கோவில்</title>
+  <style>
+    :root {
+      --bg: #fff9f2; --card: #ffffff; --text: #2b1d0e; --accent: #b45309; --border: #e5d5c5; --nav: #7c2d12;
+    }
+    [data-theme="dark"] {
+      --bg: #121212; --card: #1e1e1e; --text: #f3f4f6; --accent: #f59e0b; --border: #374151; --nav: #000000;
+    }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); transition: 0.3s; }
+    header { background: var(--nav); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    .controls button { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    nav { display: flex; overflow-x: auto; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+    nav button { flex: 1; white-space: nowrap; padding: 12px 14px; border: none; background: none; color: var(--text); cursor: pointer; font-weight: 600; border-bottom: 3px solid transparent; }
+    nav button.active { border-bottom-color: var(--accent); color: var(--accent); }
+    @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; color: #ef4444; transform: scale(1.05); } }
+    .donate-btn { animation: blink 1.2s infinite; font-weight: 800; color: #dc2626 !important; }
+    main { max-width: 900px; margin: 16px auto; padding: 0 12px 60px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    img.hero { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .gallery-grid img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; }
+    input, textarea, select { width: 100%; padding: 8px; margin: 6px 0 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+    button.primary { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    footer { text-align: center; padding: 20px; font-size: 0.9rem; border-top: 1px solid var(--border); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="siteTitle">ஆதி முத்து சுவாமிகள் திருக்கோவில்</h1>
+  <div class="controls">
+    <button onclick="toggleLang()" id="langBtn">English</button>
+    <button onclick="toggleTheme()" id="themeBtn">🌙 Dark</button>
+  </div>
+</header>
+
+<nav>
+  <button onclick="showTab('home')" id="tab-home" class="active">முகப்பு</button>
+  <button onclick="showTab('history')" id="tab-history">வரலாறு</button>
+  <button onclick="showTab('notices')" id="tab-notices">தகவல் பலகை</button>
+  <button onclick="showTab('gallery')" id="tab-gallery">கேலரி</button>
+  <button onclick="showTab('donate')" id="tab-donate" class="donate-btn">நன்கொடை</button>
+  <button onclick="showTab('contact')" id="tab-contact">தொடர்பு</button>
+</nav>
+
+<main>
+  <div id="loading" class="card">தகவல்கள் ஏற்றப்படுகின்றன... / Loading...</div>
+
+  <!-- HOME -->
+  <section id="sec-home" class="tab-sec hidden">
+    <div class="card">
+      <img id="homeHero" class="hero hidden" src="" alt="Temple" />
+      <h2 id="homeTitle"></h2>
+      <p id="homeDesc" style="white-space: pre-line;"></p>
+      <p><strong>📍 <span id="lblLoc">இடம்</span>:</strong> <span id="homeLoc"></span></p>
+      <a id="homeMap" href="#" target="_blank"><button class="primary">Google Maps-ல் பார்க்க</button></a>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="sec-history" class="tab-sec hidden">
+    <div class="card">
+      <h2 id="lblHistory">கோவில் வரலாறு</h2>
+      <p id="historyContent" style="white-space: pre-line; line-height: 1.7;"></p>
+    </div>
+  </section>
+
+  <!-- NOTICES -->
+  <section id="sec-notices" class="tab-sec hidden">
+    <div class="card">
+      <h2 id="lblNotices">தகவல் பலகை / விசேஷ நாட்கள்</h2>
+      <p><strong>🌑 அடுத்த அமாவாசை:</strong> <span id="notAmavasai"></span></p>
+      <p><strong>🌕 அடுத்த பௌர்ணமி:</strong> <span id="notPournami"></span></p>
+      <p><strong>🕒 கோவில் நேரங்கள்:</strong> <span id="notTimings"></span></p>
+      <p><strong>🙏 பூசாரி தொடர்புக்கு:</strong> <span id="notPoojari"></span> (<a id="notPhone" href="#"></a>)</p>
+      <hr/>
+      <h3>அன்னதான கட்டளைதாரர்கள்</h3>
+      <p id="notDonors" style="white-space: pre-line;"></p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="sec-gallery" class="tab-sec hidden">
+    <div id="galleryContainer"></div>
+  </section>
+
+  <!-- DONATE -->
+  <section id="sec-donate" class="tab-sec hidden">
+    <div class="card" style="text-align: center;">
+      <h2>திருக்கோவில் நன்கொடை (Donate)</h2>
+      <p><strong>வங்கி (Bank):</strong> <span id="donBank"></span></p>
+      <p><strong>பெயர் (A/C Name):</strong> <span id="donAccName"></span></p>
+      <p><strong>கணக்கு எண் (A/C No):</strong> <span id="donAccNo"></span></p>
+      <p><strong>IFSC:</strong> <span id="donIfsc"></span></p>
+      <p><strong>GPay / PhonePe:</strong> <span id="donGpay"></span></p>
+      <img id="donQr" class="hidden" style="max-width: 240px; margin-top: 12px; border-radius: 8px;" src="" alt="QR Code" />
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="sec-contact" class="tab-sec hidden">
+    <div class="card">
+      <h2>தொடர்பு கொள்ள</h2>
+      <p><strong>முகவரி:</strong> <span id="conAddr"></span></p>
+      <p><strong>தொலைபேசி:</strong> <a id="conPhone" href="#"></a></p>
+      <p><strong>மின்னஞ்சல்:</strong> <span id="conEmail"></span></p>
+    </div>
+  </section>
+
+  <!-- ADMIN CMS -->
+  <section id="sec-admin" class="tab-sec hidden">
+    <div class="card" id="adminLoginBox">
+      <h2>Admin CMS Login</h2>
+      <input type="password" id="adminPassInput" placeholder="Admin Password" />
+      <button class="primary" onclick="loginAdmin()">Login</button>
+    </div>
+    <div class="card hidden" id="adminPanel">
+      <h2>CMS - தகவல்களை மாற்ற</h2>
+      <label>Home Title (தமிழ்)</label><input id="edHomeTitleTa" />
+      <label>Home Title (English)</label><input id="edHomeTitleEn" />
+      <label>Home Description (தமிழ்)</label><textarea id="edHomeDescTa" rows="3"></textarea>
+      <label>Home Description (English)</label><textarea id="edHomeDescEn" rows="3"></textarea>
+      <label>Home Banner Image Upload</label><input type="file" accept="image/*" onchange="uploadImg(this, 'homeHero')" />
+      <hr/>
+      <label>வரலாறு (தமிழ்)</label><textarea id="edHistTa" rows="5"></textarea>
+      <label>History (English)</label><textarea id="edHistEn" rows="5"></textarea>
+      <hr/>
+      <label>அடுத்த அமாவாசை</label><input id="edAmavasai" />
+      <label>அடுத்த பௌர்ணமி</label><input id="edPournami" />
+      <label>கோவில் நேரங்கள்</label><input id="edTimings" />
+      <label>பூசாரி பெயர்</label><input id="edPoojariName" />
+      <label>பூசாரி போன்</label><input id="edPoojariPhone" />
+      <label>அன்னதான கட்டளைதாரர்கள்</label><textarea id="edDonors" rows="3"></textarea>
+      <hr/>
+      <label>Bank Name</label><input id="edBank" />
+      <label>Account Name</label><input id="edAccName" />
+      <label>Account No</label><input id="edAccNo" />
+      <label>IFSC</label><input id="edIfsc" />
+      <label>GPay Number</label><input id="edGpay" />
+      <label>Donate QR Code Upload</label><input type="file" accept="image/*" onchange="uploadImg(this, 'donQr')" />
+      <hr/>
+      <h3>புதிய Gallery Album சேர்க்க / போட்டோ இணைக்க</h3>
+      <input id="newAlbumName" placeholder="Album பெயர் (எ.கா: கும்பாபிஷேகம் 2026)" />
+      <input type="file" accept="image/*" multiple onchange="uploadGalleryImgs(this)" />
+      <br/><br/>
+      <button class="primary" onclick="saveAllData()">Save All Changes (Google Drive-ல் சேமி)</button>
+      <p id="saveStatus"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2026 ஆதி முத்து சுவாமிகள் திருக்கோவில் | <a href="#admin" onclick="showTab('admin'); return false;">Admin Login</a>
+</footer>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbz88jeBdQiQMo48y9AZ7FimEjT-_G5Ot3HOzfMZ3tFAN_X4cACwqQV1njP7oFkDSvpUDg/exec
+"; 
+  let db = null, lang = "ta", adminPass = "";
+
+  const labels = {
+    ta: { home: "முகப்பு", history: "வரலாறு", notices: "தகவல் பலகை", gallery: "கேலரி", donate: "நன்கொடை", contact: "தொடர்பு", langBtn: "English" },
+    en: { home: "Home", history: "Varalaru", notices: "Thagaval Palagai", gallery: "Gallery", donate: "Donate", contact: "Contact", langBtn: "தமிழ்" }
+  };
+
+  async function loadData() {
+    try {
+      const res = await fetch(API_URL);
+      db = await res.json();
+      document.getElementById("loading").classList.add("hidden");
+      render();
+      showTab("home");
+    } catch (e) {
+      document.getElementById("loading").innerText = "Error loading data. Check API_URL.";
+    }
+  }
+
+  function render() {
+    if (!db) return;
+    const L = labels[lang];
+    ["home","history","notices","gallery","donate","contact"].forEach(k => document.getElementById("tab-"+k).innerText = L[k]);
+    document.getElementById("langBtn").innerText = L.langBtn;
+
+    document.getElementById("siteTitle").innerText = lang === "ta" ? db.home.title_ta : db.home.title_en;
+    document.getElementById("homeTitle").innerText = lang === "ta" ? db.home.title_ta : db.home.title_en;
+    document.getElementById("homeDesc").innerText = lang === "ta" ? db.home.desc_ta : db.home.desc_en;
+    document.getElementById("homeLoc").innerText = lang === "ta" ? db.home.location_ta : db.home.location_en;
+    document.getElementById("homeMap").href = db.home.map_url || "#";
+    if (db.home.hero_img) { document.getElementById("homeHero").src = db.home.hero_img; document.getElementById("homeHero").classList.remove("hidden"); }
+
+    document.getElementById("historyContent").innerText = lang === "ta" ? db.history.content_ta : db.history.content_en;
+
+    document.getElementById("notAmavasai").innerText = db.notices.next_amavasai;
+    document.getElementById("notPournami").innerText = db.notices.next_pournami;
+    document.getElementById("notTimings").innerText = db.notices.timings;
+    document.getElementById("notPoojari").innerText = db.notices.poojari_name;
+    document.getElementById("notPhone").innerText = db.notices.poojari_phone;
+    document.getElementById("notPhone").href = "tel:" + db.notices.poojari_phone;
+    document.getElementById("notDonors").innerText = db.notices.annadhanam_donors;
+
+    document.getElementById("donBank").innerText = db.donate.bank_name;
+    document.getElementById("donAccName").innerText = db.donate.acc_name;
+    document.getElementById("donAccNo").innerText = db.donate.acc_no;
+    document.getElementById("donIfsc").innerText = db.donate.ifsc;
+    document.getElementById("donGpay").innerText = db.donate.gpay;
+    if (db.donate.qr_img) { document.getElementById("donQr").src = db.donate.qr_img; document.getElementById("donQr").classList.remove("hidden"); }
+
+    document.getElementById("conAddr").innerText = lang === "ta" ? db.contact.address_ta : db.contact.address_en;
+    document.getElementById("conPhone").innerText = db.contact.phone;
+    document.getElementById("conPhone").href = "tel:" + db.contact.phone;
+    document.getElementById("conEmail").innerText = db.contact.email;
+
+    const gBox = document.getElementById("galleryContainer");
+    gBox.innerHTML = "";
+    (db.gallery || []).forEach(alb => {
+      const div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = `<h3>${alb.album}</h3><div class="gallery-grid">${alb.images.map(u => `<img src="${u}" />`).join("")}</div>`;
+      gBox.appendChild(div);
+    });
+  }
+
+  function showTab(name) {
+    document.querySelectorAll(".tab-sec").forEach(s => s.classList.add("hidden"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.getElementById("sec-"+name).classList.remove("hidden");
+    const t = document.getElementById("tab-"+name);
+    if (t) t.classList.add("active");
+  }
+
+  function toggleLang() { lang = lang === "ta" ? "en" : "ta"; render(); }
+  function toggleTheme() {
+    const isDark = document.body.getAttribute("data-theme") === "dark";
+    document.body.setAttribute("data-theme", isDark ? "light" : "dark");
+    document.getElementById("themeBtn").innerText = isDark ? "🌙 Dark" : "☀️ Light";
+  }
+
+  function loginAdmin() {
+    adminPass = document.getElementById("adminPassInput").value;
+    if (!adminPass) return alert("Enter password");
+    document.getElementById("adminLoginBox").classList.add("hidden");
+    document.getElementById("adminPanel").classList.remove("hidden");
+    document.getElementById("edHomeTitleTa").value = db.home.title_ta;
+    document.getElementById("edHomeTitleEn").value = db.home.title_en;
+    document.getElementById("edHomeDescTa").value = db.home.desc_ta;
+    document.getElementById("edHomeDescEn").value = db.home.desc_en;
+    document.getElementById("edHistTa").value = db.history.content_ta;
+    document.getElementById("edHistEn").value = db.history.content_en;
+    document.getElementById("edAmavasai").value = db.notices.next_amavasai;
+    document.getElementById("edPournami").value = db.notices.next_pournami;
+    document.getElementById("edTimings").value = db.notices.timings;
+    document.getElementById("edPoojariName").value = db.notices.poojari_name;
+    document.getElementById("edPoojariPhone").value = db.notices.poojari_phone;
+    document.getElementById("edDonors").value = db.notices.annadhanam_donors;
+    document.getElementById("edBank").value = db.donate.bank_name;
+    document.getElementById("edAccName").value = db.donate.acc_name;
+    document.getElementById("edAccNo").value = db.donate.acc_no;
+    document.getElementById("edIfsc").value = db.donate.ifsc;
+    document.getElementById("edGpay").value = db.donate.gpay;
+  }
+
+  function uploadImg(input, target) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      document.getElementById("saveStatus").innerText = "Uploading image...";
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "uploadImage", password: adminPass, fileName: file.name, mimeType: file.type, base64: reader.result }) });
+      const data = await res.json();
+      if (data.status === "success") {
+        if (target === "homeHero") db.home.hero_img = data.url;
+        if (target === "donQr") db.donate.qr_img = data.url;
+        document.getElementById("saveStatus").innerText = "Image uploaded! Now click Save.";
+      } else alert(data.message);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function uploadGalleryImgs(input) {
+    const albumName = document.getElementById("newAlbumName").value.trim() || "பொது ஆல்பம்";
+    let alb = db.gallery.find(a => a.album === albumName);
+    if (!alb) { alb = { album: albumName, images: [] }; db.gallery.push(alb); }
+    for (const file of input.files) {
+      await new Promise(resolve => {
+        const r = new FileReader();
+        r.onload = async () => {
+          document.getElementById("saveStatus").innerText = `Uploading ${file.name}...`;
+          const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "uploadImage", password: adminPass, fileName: file.name, mimeType: file.type, base64: r.result }) });
+          const data = await res.json();
+          if (data.status === "success") alb.images.push(data.url);
+          resolve();
+        };
+        r.readAsDataURL(file);
+      });
+    }
+    document.getElementById("saveStatus").innerText = "All gallery images uploaded! Click Save All Changes.";
+  }
+
+  async function saveAllData() {
+    db.home.title_ta = document.getElementById("edHomeTitleTa").value;
+    db.home.title_en = document.getElementById("edHomeTitleEn").value;
+    db.home.desc_ta = document.getElementById("edHomeDescTa").value;
+    db.home.desc_en = document.getElementById("edHomeDescEn").value;
+    db.history.content_ta = document.getElementById("edHistTa").value;
+    db.history.content_en = document.getElementById("edHistEn").value;
+    db.notices.next_amavasai = document.getElementById("edAmavasai").value;
+    db.notices.next_pournami = document.getElementById("edPournami").value;
+    db.notices.timings = document.getElementById("edTimings").value;
+    db.notices.poojari_name = document.getElementById("edPoojariName").value;
+    db.notices.poojari_phone = document.getElementById("edPoojariPhone").value;
+    db.notices.annadhanam_donors = document.getElementById("edDonors").value;
+    db.donate.bank_name = document.getElementById("edBank").value;
+    db.donate.acc_name = document.getElementById("edAccName").value;
+    db.donate.acc_no = document.getElementById("edAccNo").value;
+    db.donate.ifsc = document.getElementById("edIfsc").value;
+    db.donate.gpay = document.getElementById("edGpay").value;
+
+    document.getElementById("saveStatus").innerText = "Saving...";
+    const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "saveData", password: adminPass, data: db }) });
+    const result = await res.json();
+    if (result.status === "success") {
+      document.getElementById("saveStatus").innerText = "✅ வெற்றிகரமாக சேமிக்கப்பட்டது!";
+      render();
+    } else alert(result.message);
+  }
+
+  loadData();
+</script>
+</body>
+</html>
